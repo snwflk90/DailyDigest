@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture Digest — Grid Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Georgia', serif; background: #f5f3ef; color: #1a1a1a; }
+
+  /* ── NAV ── */
+  .site-nav {
+    background: #1a1a1a; color: #fff;
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; position: sticky; top: 0; z-index: 100;
+  }
+  .site-name { font-size: 1.2rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .site-name span { color: #c8a96e; }
+
+  /* ── TAG FILTER BAR ── */
+  .tag-bar {
+    background: #fff; border-bottom: 1px solid #e0ddd8;
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 0.5rem;
+    overflow-x: auto; white-space: nowrap; height: 44px;
+  }
+  .tag {
+    padding: 4px 14px; border-radius: 20px;
+    font-size: 0.78rem; letter-spacing: 0.8px; text-transform: uppercase;
+    cursor: pointer; border: 1px solid #ccc; background: #fff;
+    font-family: 'Helvetica Neue', sans-serif; transition: all 0.15s;
+  }
+  .tag.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+  .tag:hover:not(.active) { background: #f0ede8; }
+
+  /* ── DATE NAV ── */
+  .date-nav {
+    background: #fff; border-bottom: 2px solid #c8a96e;
+    padding: 0.5rem 2rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .date-nav .date-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: #999; font-family: sans-serif; }
+  .date-btn {
+    padding: 4px 12px; font-size: 0.82rem;
+    border: 1px solid #ddd; background: #fff;
+    cursor: pointer; border-radius: 3px; font-family: sans-serif; transition: all 0.15s;
+  }
+  .date-btn.today { background: #c8a96e; color: #fff; border-color: #c8a96e; font-weight: 600; }
+  .date-btn:hover:not(.today) { background: #f5f3ef; }
+
+  /* ── PAGE ── */
+  .page { max-width: 1280px; margin: 0 auto; padding: 2rem; }
+
+  /* ── DAY HEADER ── */
+  .day-header {
+    display: flex; align-items: baseline; gap: 1rem;
+    margin-bottom: 1.5rem; padding-bottom: 0.75rem;
+    border-bottom: 2px solid #1a1a1a;
+  }
+  .day-header h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: 1px; }
+  .day-header .day-count { font-size: 0.8rem; color: #888; font-family: sans-serif; }
+
+  /* ── GRID SWITCHER ── */
+  .grid-switcher {
+    display: flex; align-items: center; gap: 0.5rem; margin-left: auto;
+    font-family: sans-serif; font-size: 0.75rem; color: #888;
+  }
+  .grid-btn {
+    width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid #ddd; border-radius: 3px; cursor: pointer; background: #fff;
+    font-size: 0.8rem; transition: all 0.15s;
+  }
+  .grid-btn.active { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+
+  /* ── UNIFORM CARD GRID ── */
+  .card-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .card-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    background: #fff; border-radius: 6px; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: transform 0.15s, box-shadow 0.15s; cursor: pointer;
+    display: flex; flex-direction: column;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+
+  .card-thumb {
+    width: 100%; aspect-ratio: 16/10;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-source-badge {
+    position: absolute; top: 0.6rem; left: 0.6rem;
+    background: rgba(0,0,0,0.55); color: #fff; font-size: 0.65rem;
+    padding: 2px 7px; border-radius: 2px;
+    font-family: sans-serif; letter-spacing: 0.5px;
+  }
+  .card-thumb-label {
+    color: rgba(255,255,255,0.5); font-family: sans-serif; font-size: 0.8rem;
+  }
+
+  .card-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
+  .article-tag {
+    font-size: 0.68rem; letter-spacing: 1.2px; text-transform: uppercase;
+    font-family: sans-serif; font-weight: 700; color: #c8a96e;
+  }
+  .card-body h4 { font-size: 1rem; line-height: 1.35; }
+  .card-body p  { font-size: 0.8rem; color: #666; line-height: 1.55; font-family: sans-serif; }
+  .card-body .meta { margin-top: auto; padding-top: 0.5rem; font-size: 0.7rem; color: #bbb; font-family: sans-serif; }
+
+  /* ── THUMB COLORS ── */
+  .bg-arch   { background: linear-gradient(135deg,#c9d6df,#a8bdc7); }
+  .bg-int    { background: linear-gradient(135deg,#e8d5c0,#d4b89a); }
+  .bg-ext    { background: linear-gradient(135deg,#c5d5c0,#9fb89a); }
+  .bg-energy { background: linear-gradient(135deg,#c5d8c0,#87ae7e); }
+  .bg-const  { background: linear-gradient(135deg,#d0ccc5,#b0a898); }
+
+  /* ── OPTION TOGGLE (for comparing 3-col vs 4-col) ── */
+  .compare-bar {
+    background: #fff3e0; border: 1px solid #c8a96e; border-radius: 6px;
+    padding: 0.8rem 1.2rem; margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+    font-family: sans-serif; font-size: 0.82rem; color: #7a5c1e;
+  }
+  .compare-bar strong { font-weight: 700; }
+  .toggle-btn {
+    padding: 4px 14px; border-radius: 20px; border: 1.5px solid #c8a96e;
+    cursor: pointer; font-family: sans-serif; font-size: 0.78rem;
+    background: #fff; color: #7a5c1e; font-weight: 600; transition: all 0.15s;
+  }
+  .toggle-btn.on { background: #c8a96e; color: #fff; }
+
+  /* ── ANNOTATIONS ── */
+  .annotations { margin-top: 3rem; border-top: 2px dashed #c8a96e; padding-top: 1.5rem; }
+  .annotations h3 { font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; font-family: sans-serif; margin-bottom: 1rem; color: #c8a96e; }
+  .ann-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+  .ann-item { background: #fff; border-radius: 6px; padding: 1rem; font-family: sans-serif; font-size: 0.8rem; border-left: 3px solid #c8a96e; }
+  .ann-item strong { display: block; margin-bottom: 0.3rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .ann-item span { color: #666; line-height: 1.5; }
+
+  @media(max-width:900px){
+    .card-grid.cols-3,.card-grid.cols-4{ grid-template-columns:repeat(2,1fr); }
+    .ann-grid{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="site-nav">
+  <div class="site-name">ARCH<span>·</span>DAILY DIGEST</div>
+  <div style="font-family:sans-serif;font-size:0.78rem;color:#aaa;letter-spacing:1px;">YOUR ARCHITECTURE FEED</div>
+</nav>
+
+<!-- TAG BAR -->
+<div class="tag-bar">
+  <span class="tag active">All</span>
+  <span class="tag">Architecture</span>
+  <span class="tag">Interior</span>
+  <span class="tag">Exterior</span>
+  <span class="tag">Energy</span>
+  <span class="tag">Construction</span>
+</div>
+
+<!-- DATE NAV -->
+<div class="date-nav">
+  <span class="date-label">Browse by day:</span>
+  <button class="date-btn today">Today · Mar 13</button>
+  <button class="date-btn">Mar 12</button>
+  <button class="date-btn">Mar 11</button>
+  <button class="date-btn">Mar 10</button>
+  <button class="date-btn">Mar 9</button>
+  <button class="date-btn" style="color:#aaa;">← Earlier</button>
+</div>
+
+<div class="page">
+
+  <!-- COMPARE TOGGLE -->
+  <div class="compare-bar">
+    <strong>Comparing two grid sizes →</strong>
+    Scroll down to see <strong>3-column</strong> (larger cards, more breathing room) vs <strong>4-column</strong> (more articles visible at once). No article is featured — all equal.
+  </div>
+
+  <!-- ══ OPTION A: 3-COLUMN ══ -->
+  <div class="day-header">
+    <h2>Option A — 3-Column Grid</h2>
+    <span class="day-count">Larger thumbnails · More readable · Fewer articles per row</span>
+  </div>
+
+  <div class="card-grid cols-3" style="margin-bottom:3.5rem;">
+
+    <div class="card">
+      <div class="card-thumb bg-arch">
+        <span class="card-source-badge">ArchDaily</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Architecture</span>
+        <h4>Zaha Hadid Architects Unveils Carbon-Neutral Tower for Dubai 2026</h4>
+        <p>The firm's latest project integrates passive cooling with a double-skin facade to achieve net-zero energy across 45 floors.</p>
+        <div class="meta">ArchDaily · 2h ago</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-int">
+        <span class="card-source-badge">Architectural Digest</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Interior</span>
+        <h4>Inside the Wabi-Sabi Apartment That Took 4 Years to Perfect</h4>
+        <p>A Tokyo studio embraces imperfection, raw linen, and reclaimed oak in a space that evolves with its owners.</p>
+        <div class="meta">Architectural Digest · 4h ago</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-energy">
+        <span class="card-source-badge">Treehugger</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Energy</span>
+        <h4>This Passive House in Minnesota Needs Zero Heating — Even at -30°F</h4>
+        <p>Triple-pane windows, 14-inch walls, and heat recovery ventilator make this one of North America's most efficient homes.</p>
+        <div class="meta">Treehugger · 6h ago</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-ext">
+        <span class="card-source-badge">Dezeen</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Exterior</span>
+        <h4>Kengo Kuma's Latticed Timber Pavilion Opens in Copenhagen</h4>
+        <p>Inspired by Japanese joinery, the 800m² pavilion uses no metal fasteners — only precisely cut cedar joints.</p>
+        <div class="meta">Dezeen · 8h ago</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-const">
+        <span class="card-source-badge">Dezeen</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Construction</span>
+        <h4>3D-Printed Concrete Bridge Carries Traffic for the First Time in Europe</h4>
+        <p>The 29-meter span was printed in 11 days, challenging assumptions about infrastructure speed and cost.</p>
+        <div class="meta">Dezeen · Yesterday</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-int">
+        <span class="card-source-badge">Interior Design</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Interior</span>
+        <h4>How Biophilic Design Is Reshaping Corporate Office Spaces</h4>
+        <p>From moss walls to circadian lighting, firms are redesigning the office to improve wellbeing and focus.</p>
+        <div class="meta">Interior Design · Yesterday</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DIVIDER -->
+  <hr style="border:none;border-top:2px dashed #ddd;margin:2.5rem 0;">
+
+  <!-- ══ OPTION B: 4-COLUMN ══ -->
+  <div class="day-header">
+    <h2>Option B — 4-Column Grid</h2>
+    <span class="day-count">More articles visible · Compact cards · Better for high-volume days</span>
+  </div>
+
+  <div class="card-grid cols-4" style="margin-bottom:3rem;">
+
+    <div class="card">
+      <div class="card-thumb bg-arch">
+        <span class="card-source-badge">ArchDaily</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Architecture</span>
+        <h4>Zaha Hadid Architects Unveils Carbon-Neutral Tower for Dubai 2026</h4>
+        <p>Passive cooling, double-skin facade, net-zero across 45 floors.</p>
+        <div class="meta">ArchDaily · 2h ago</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-int">
+        <span class="card-source-badge">Arch Digest</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Interior</span>
+        <h4>Inside the Wabi-Sabi Apartment That Took 4 Years to Perfect</h4>
+        <p>Raw linen, reclaimed oak, imperfection as a design philosophy.</p>
+        <div class="meta">Arch Digest · 4h ago</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-energy">
+        <span class="card-source-badge">Treehugger</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Energy</span>
+        <h4>This Passive House in Minnesota Needs Zero Heating at -30°F</h4>
+        <p>North America's most efficient home — no heating system needed.</p>
+        <div class="meta">Treehugger · 6h ago</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-ext">
+        <span class="card-source-badge">Dezeen</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Exterior</span>
+        <h4>Kengo Kuma's Latticed Timber Pavilion Opens in Copenhagen</h4>
+        <p>800m² cedar structure — no metal fasteners, pure joinery.</p>
+        <div class="meta">Dezeen · 8h ago</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-const">
+        <span class="card-source-badge">Dezeen</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Construction</span>
+        <h4>3D-Printed Concrete Bridge Carries Traffic for the First Time in Europe</h4>
+        <p>29-meter span, printed in 11 days.</p>
+        <div class="meta">Dezeen · Yesterday</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-int">
+        <span class="card-source-badge">Interior Design</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Interior</span>
+        <h4>How Biophilic Design Is Reshaping Corporate Office Spaces</h4>
+        <p>Moss walls, circadian lighting, offices that support wellbeing.</p>
+        <div class="meta">Interior Design · Yesterday</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-arch">
+        <span class="card-source-badge">ArchDaily</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Architecture</span>
+        <h4>BIG's Iceberg Housing Project Wins Nordic Climate Prize</h4>
+        <p>Floating complex off Tromsø — powered by tidal turbines and solar.</p>
+        <div class="meta">ArchDaily · Yesterday</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-thumb bg-ext">
+        <span class="card-source-badge">Dezeen</span>
+        <span class="card-thumb-label">[ thumbnail ]</span>
+      </div>
+      <div class="card-body">
+        <span class="article-tag">Exterior</span>
+        <h4>Studio Gang's Living Facade Grows 200 Plant Species Across 60 Floors</h4>
+        <p>A self-irrigating skin that doubles as urban habitat and insulation.</p>
+        <div class="meta">Dezeen · 2 days ago</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ANNOTATIONS -->
+  <div class="annotations">
+    <h3>📐 Key difference from the previous mockup</h3>
+    <div class="ann-grid">
+      <div class="ann-item">
+        <strong>No hero / no hierarchy</strong>
+        <span>Every article gets the same card size. Nothing is "featured" — the grid treats all stories equally, like a bulletin board.</span>
+      </div>
+      <div class="ann-item">
+        <strong>3-col vs 4-col</strong>
+        <span>3-column feels more editorial and breathable. 4-column fits more articles and is better if you're pulling 10–15 articles per day.</span>
+      </div>
+      <div class="ann-item">
+        <strong>Everything else stays the same</strong>
+        <span>Tag filter, date archive nav, source badges, and admin table all work exactly as before — just the homepage layout changes.</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

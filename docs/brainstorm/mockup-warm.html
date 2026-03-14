@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture Digest — Warm Palette</title>
+<style>
+/*
+  PALETTE
+  ──────────────────────────────
+  #F2EDE3  Warm stone    → page background
+  #C8A96E  Aged gold     → accents, borders, highlights
+  #B06A42  Terracotta    → secondary accent, NEW badge, art-tag dots
+  #4A6B55  Forest sage   → energy/exterior tag colour
+  #2D2420  Deep charcoal → nav, text, active states
+  ──────────────────────────────
+*/
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Georgia', serif; background: #F2EDE3; color: #2D2420; overflow-x: hidden; }
+
+/* ══ NAV ══ */
+.site-nav {
+  background: #2D2420; color: #F2EDE3;
+  padding: 0 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 52px; position: sticky; top: 0; z-index: 200;
+  border-bottom: 2px solid #C8A96E;
+}
+.site-name {
+  font-size: 1.1rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+}
+.site-name .dot { color: #C8A96E; }
+.nav-right { display: flex; align-items: center; gap: 1rem; }
+.filter-toggle-btn {
+  display: flex; align-items: center; gap: 6px;
+  background: transparent; border: 1.5px solid rgba(200,169,110,0.5);
+  color: #F2EDE3; padding: 5px 12px; border-radius: 4px;
+  cursor: pointer; font-family: sans-serif; font-size: 0.75rem;
+  letter-spacing: 0.5px; text-transform: uppercase; transition: all 0.15s;
+}
+.filter-toggle-btn:hover { border-color: #C8A96E; color: #C8A96E; }
+.filter-toggle-btn.active { background: #C8A96E; color: #2D2420; border-color: #C8A96E; font-weight: 700; }
+.filter-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #B06A42;
+  display: none;
+}
+.filter-dot.visible { display: block; }
+
+/* ══ SOURCE FILTER BAR ══ */
+.source-bar {
+  background: #EDE8DF; border-bottom: 1px solid #D8D0C2;
+  padding: 0 1.5rem;
+  display: flex; align-items: center; gap: 0.5rem;
+  overflow-x: auto; white-space: nowrap; height: 42px;
+}
+.source-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 3px 11px; border-radius: 16px;
+  border: 1.5px solid #CFC8BC; background: #F7F4EE;
+  font-family: sans-serif; font-size: 0.73rem; letter-spacing: 0.3px;
+  cursor: pointer; transition: all 0.15s; white-space: nowrap; color: #2D2420;
+}
+.source-chip:hover:not(.active) { border-color: #C8A96E; background: #F2EDE3; }
+.source-chip.active { background: #2D2420; color: #F2EDE3; border-color: #2D2420; }
+/* Favicon circles */
+.fav { width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.58rem; font-weight: 800; color: #fff; flex-shrink: 0; font-family: sans-serif; }
+.fav-ad  { background: #2980b9; }
+.fav-dz  { background: #c0392b; }
+.fav-adig{ background: #8e44ad; }
+.fav-idm { background: #B06A42; }
+.fav-th  { background: #4A6B55; }
+.source-chip.active .fav { filter: brightness(1.6); }
+
+/* ══ 7-DAY STRIP ══ */
+.date-strip {
+  background: #F7F4EE; border-bottom: 2px solid #C8A96E;
+  padding: 0.55rem 1.5rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.date-strip-label { font-family: sans-serif; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; color: #A09080; margin-right: 0.3rem; flex-shrink: 0; }
+.day-chips { display: flex; gap: 0.4rem; flex: 1; }
+.day-chip {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 4px 10px; border-radius: 5px; border: 1px solid #D8D0C2;
+  cursor: pointer; min-width: 54px; transition: all 0.15s;
+  font-family: sans-serif; background: #F7F4EE; color: #2D2420;
+}
+.day-chip.today { background: #2D2420; color: #F2EDE3; border-color: #C8A96E; border-width: 1.5px; }
+.day-chip.empty { background: #EDE8DF; border-color: #DDD8CF; cursor: default; opacity: 0.5; }
+.day-chip:hover:not(.today):not(.empty) { background: #EDE8DF; border-color: #C8A96E; }
+.day-chip .dc-name { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.65; }
+.day-chip .dc-num  { font-size: 0.95rem; font-weight: 700; line-height: 1.1; }
+.day-chip .dc-count { font-size: 0.58rem; color: #A09080; margin-top: 1px; }
+.day-chip.today .dc-count { color: rgba(200,169,110,0.85); }
+.day-chip.empty .dc-count { color: #C0B8B0; }
+
+/* View toggle + toolbar */
+.toolbar {
+  background: #F7F4EE; border-bottom: 1px solid #DDD8CF;
+  padding: 0.5rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.view-toggle { display: flex; border: 1.5px solid #C8A96E; border-radius: 5px; overflow: hidden; }
+.view-btn {
+  padding: 5px 16px; font-family: sans-serif; font-size: 0.75rem;
+  letter-spacing: 0.5px; text-transform: uppercase; border: none;
+  cursor: pointer; background: #F7F4EE; color: #A09080; transition: all 0.15s;
+}
+.view-btn.active { background: #2D2420; color: #F2EDE3; }
+.toolbar-right { font-family: sans-serif; font-size: 0.75rem; color: #A09080; }
+
+/* ══ FILTER SIDE PANEL ══ */
+.panel-backdrop {
+  position: fixed; inset: 0; background: rgba(45,36,32,0.4);
+  z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.panel-backdrop.open { opacity: 1; pointer-events: all; }
+.filter-panel {
+  position: fixed; top: 0; right: -340px; width: 320px; height: 100vh;
+  background: #F7F4EE; z-index: 400; box-shadow: -4px 0 24px rgba(45,36,32,0.2);
+  display: flex; flex-direction: column;
+  transition: right 0.28s cubic-bezier(0.4,0,0.2,1);
+  overflow-y: auto;
+}
+.filter-panel.open { right: 0; }
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.1rem 1.3rem; border-bottom: 1.5px solid #DDD8CF;
+  position: sticky; top: 0; background: #F7F4EE; z-index: 1;
+}
+.panel-header h3 { font-family: sans-serif; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #2D2420; }
+.panel-close { background: none; border: 1.5px solid #D8D0C2; border-radius: 4px; padding: 4px 9px; cursor: pointer; font-size: 0.9rem; transition: all 0.15s; color: #2D2420; }
+.panel-close:hover { background: #EDE8DF; }
+.panel-section { padding: 1.1rem 1.3rem; border-bottom: 1px solid #DDD8CF; }
+.panel-section h4 { font-family: sans-serif; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1.2px; color: #A09080; margin-bottom: 0.8rem; }
+.tag-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid #EDE8DF; cursor: pointer;
+  font-family: sans-serif; font-size: 0.82rem; color: #2D2420;
+}
+.tag-toggle:last-child { border-bottom: none; }
+.tag-toggle:hover .toggle-pill { border-color: #C8A96E; }
+.toggle-pill {
+  width: 40px; height: 22px; border-radius: 11px;
+  border: 1.5px solid #D8D0C2; background: #EDE8DF;
+  position: relative; transition: all 0.2s; flex-shrink: 0;
+}
+.toggle-pill::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 14px; height: 14px; border-radius: 50%; background: #C0B8B0;
+  transition: all 0.2s;
+}
+.tag-toggle.on .toggle-pill { background: #C8A96E; border-color: #C8A96E; }
+.tag-toggle.on .toggle-pill::after { background: #fff; left: 20px; }
+.tag-label-wrap { display: flex; align-items: center; gap: 8px; }
+.tag-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.panel-footer {
+  padding: 1rem 1.3rem;
+  display: flex; gap: 0.6rem;
+  position: sticky; bottom: 0; background: #F7F4EE; border-top: 1px solid #DDD8CF;
+}
+.btn-clear { flex: 1; padding: 8px; border: 1.5px solid #C8A96E; background: transparent; color: #2D2420; border-radius: 4px; font-family: sans-serif; font-size: 0.78rem; cursor: pointer; }
+.btn-clear:hover { background: #EDE8DF; }
+.btn-apply { flex: 1; padding: 8px; border: none; background: #2D2420; color: #F2EDE3; border-radius: 4px; font-family: sans-serif; font-size: 0.78rem; cursor: pointer; }
+.btn-apply:hover { background: #3d342e; }
+
+/* ══ MAIN CONTENT ══ */
+.page { max-width: 1200px; margin: 0 auto; padding: 1.8rem 1.5rem; }
+
+/* Day section */
+.day-section { margin-bottom: 3rem; }
+.day-header {
+  display: flex; align-items: baseline; gap: 1rem;
+  margin-bottom: 1.2rem; padding-bottom: 0.65rem;
+  border-bottom: 2px solid #C8A96E;
+}
+.day-header h2 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.3px; color: #2D2420; }
+.day-header .day-meta { font-size: 0.75rem; color: #A09080; font-family: sans-serif; }
+
+/* Card grid */
+.card-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.4rem; }
+
+.card {
+  background: #FAF8F4; border: 1px solid #DDD8CF; border-radius: 6px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; cursor: pointer;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(45,36,32,0.14); border-color: #C8A96E; }
+
+.card-thumb {
+  width: 100%; aspect-ratio: 16/10;
+  position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.source-badge-fav {
+  position: absolute; top: 0.55rem; left: 0.55rem;
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(45,36,32,0.72); backdrop-filter: blur(4px);
+  padding: 3px 8px 3px 4px; border-radius: 12px;
+}
+.source-badge-fav .fav-sm { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.62rem; font-weight: 800; color: #fff; font-family: sans-serif; }
+.source-badge-fav span { font-family: sans-serif; font-size: 0.62rem; color: rgba(242,237,227,0.95); letter-spacing: 0.3px; }
+.thumb-label { color: rgba(255,255,255,0.3); font-family: sans-serif; font-size: 0.75rem; }
+
+.new-badge {
+  position: absolute; top: 0.55rem; right: 0.55rem;
+  background: #B06A42; color: #fff; font-size: 0.58rem;
+  padding: 2px 6px; border-radius: 8px; font-family: sans-serif; font-weight: 700; letter-spacing: 0.5px;
+}
+
+.card-body { padding: 0.9rem 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+.art-tag { font-size: 0.65rem; letter-spacing: 1.2px; text-transform: uppercase; font-family: sans-serif; font-weight: 700; color: #A09080; }
+.art-tag.untagged { color: #B06A42; }
+.card-body h4 { font-size: 0.94rem; line-height: 1.35; color: #2D2420; }
+.card-body p  { font-size: 0.78rem; color: #7A6A60; line-height: 1.55; font-family: sans-serif; }
+.card-meta { margin-top: auto; padding-top: 0.5rem; font-size: 0.68rem; color: #B8AEA4; font-family: sans-serif; }
+
+/* Warm thumbnail gradients — drawn from palette */
+.bg-arch    { background: linear-gradient(135deg, #8fa8c0 0%, #4a6b8a 100%); }
+.bg-int     { background: linear-gradient(135deg, #c8957a 0%, #8a5040 100%); }
+.bg-ext     { background: linear-gradient(135deg, #7aaa8a 0%, #4A6B55 100%); }
+.bg-energy  { background: linear-gradient(135deg, #9ab870 0%, #5a7840 100%); }
+.bg-const   { background: linear-gradient(135deg, #b0a898 0%, #7a6e62 100%); }
+.bg-untagged{ background: linear-gradient(135deg, #C8A96E 0%, #8a6830 100%); }
+
+/* Week view — compact cards */
+.week-view .card-grid { gap: 1rem; }
+.week-view .card-thumb { aspect-ratio: 16/9; }
+.week-view .card-body h4 { font-size: 0.85rem; }
+.week-view .card-body p  { display: none; }
+.week-view .day-section { margin-bottom: 2rem; }
+
+@media(max-width:900px){
+  .card-grid { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- FILTER BACKDROP -->
+<div class="panel-backdrop" id="backdrop" onclick="closePanel()"></div>
+
+<!-- FILTER SIDE PANEL -->
+<div class="filter-panel" id="filterPanel">
+  <div class="panel-header">
+    <h3>⚙ Filters</h3>
+    <button class="panel-close" onclick="closePanel()">✕</button>
+  </div>
+  <div class="panel-section">
+    <h4>Tags — multi-select</h4>
+    <div class="tag-toggle on" onclick="toggleTag(this)">
+      <div class="tag-label-wrap">
+        <div class="tag-dot" style="background:#4a6b8a"></div>
+        Architecture
+      </div>
+      <div class="toggle-pill"></div>
+    </div>
+    <div class="tag-toggle on" onclick="toggleTag(this)">
+      <div class="tag-label-wrap">
+        <div class="tag-dot" style="background:#c8957a"></div>
+        Interior
+      </div>
+      <div class="toggle-pill"></div>
+    </div>
+    <div class="tag-toggle on" onclick="toggleTag(this)">
+      <div class="tag-label-wrap">
+        <div class="tag-dot" style="background:#4A6B55"></div>
+        Exterior
+      </div>
+      <div class="toggle-pill"></div>
+    </div>
+    <div class="tag-toggle on" onclick="toggleTag(this)">
+      <div class="tag-label-wrap">
+        <div class="tag-dot" style="background:#7aaa6a"></div>
+        Energy
+      </div>
+      <div class="toggle-pill"></div>
+    </div>
+    <div class="tag-toggle on" onclick="toggleTag(this)">
+      <div class="tag-label-wrap">
+        <div class="tag-dot" style="background:#b0a898"></div>
+        Construction
+      </div>
+      <div class="toggle-pill"></div>
+    </div>
+    <div class="tag-toggle" onclick="toggleTag(this)">
+      <div class="tag-label-wrap">
+        <div class="tag-dot" style="background:#B06A42"></div>
+        ⚠ Untagged
+      </div>
+      <div class="toggle-pill"></div>
+    </div>
+  </div>
+  <div class="panel-footer">
+    <button class="btn-clear" onclick="clearFilters()">Clear all</button>
+    <button class="btn-apply" onclick="closePanel()">Apply</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="site-nav">
+  <div class="site-name">ARCH <span class="dot">·</span> DAILY DIGEST</div>
+  <div class="nav-right">
+    <div class="filter-dot" id="filterDot"></div>
+    <button class="filter-toggle-btn" id="filterBtn" onclick="openPanel()">
+      ⚙ Filters
+    </button>
+  </div>
+</nav>
+
+<!-- SOURCE FILTER BAR -->
+<div class="source-bar">
+  <span style="font-family:sans-serif;font-size:0.68rem;text-transform:uppercase;letter-spacing:1px;color:#A09080;margin-right:4px;flex-shrink:0;">Source:</span>
+  <div class="source-chip active" onclick="toggleSource(this)">
+    All Sources
+  </div>
+  <div class="source-chip" onclick="toggleSource(this)">
+    <div class="fav fav-ad">A</div> ArchDaily
+  </div>
+  <div class="source-chip" onclick="toggleSource(this)">
+    <div class="fav fav-dz">D</div> Dezeen
+  </div>
+  <div class="source-chip" onclick="toggleSource(this)">
+    <div class="fav fav-adig">AD</div> Arch Digest
+  </div>
+  <div class="source-chip" onclick="toggleSource(this)">
+    <div class="fav fav-idm">ID</div> Interior Design
+  </div>
+  <div class="source-chip" onclick="toggleSource(this)">
+    <div class="fav fav-th">T</div> Treehugger
+  </div>
+</div>
+
+<!-- 7-DAY STRIP -->
+<div class="date-strip">
+  <span class="date-strip-label">Week:</span>
+  <div class="day-chips">
+    <div class="day-chip empty" title="No articles on weekends">
+      <span class="dc-name">Sat</span>
+      <span class="dc-num">7</span>
+      <span class="dc-count">—</span>
+    </div>
+    <div class="day-chip empty" title="No articles on weekends">
+      <span class="dc-name">Sun</span>
+      <span class="dc-num">8</span>
+      <span class="dc-count">—</span>
+    </div>
+    <div class="day-chip" onclick="selectDay(this)">
+      <span class="dc-name">Mon</span>
+      <span class="dc-num">9</span>
+      <span class="dc-count">5 art.</span>
+    </div>
+    <div class="day-chip" onclick="selectDay(this)">
+      <span class="dc-name">Tue</span>
+      <span class="dc-num">10</span>
+      <span class="dc-count">5 art.</span>
+    </div>
+    <div class="day-chip" onclick="selectDay(this)">
+      <span class="dc-name">Wed</span>
+      <span class="dc-num">11</span>
+      <span class="dc-count">4 art.</span>
+    </div>
+    <div class="day-chip" onclick="selectDay(this)">
+      <span class="dc-name">Thu</span>
+      <span class="dc-num">12</span>
+      <span class="dc-count">5 art.</span>
+    </div>
+    <div class="day-chip today" onclick="selectDay(this)">
+      <span class="dc-name">Today</span>
+      <span class="dc-num">13</span>
+      <span class="dc-count">5 art.</span>
+    </div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <div class="view-toggle">
+    <button class="view-btn active" onclick="setView('day',this)">Day</button>
+    <button class="view-btn" onclick="setView('week',this)">Week</button>
+  </div>
+  <div class="toolbar-right" id="viewLabel">Showing: Friday, March 13</div>
+</div>
+
+<!-- MAIN -->
+<div class="page">
+
+  <!-- ═══ DAY VIEW ═══ -->
+  <div id="dayView">
+    <div class="day-section">
+      <div class="day-header">
+        <h2>Friday, March 13 — Today</h2>
+        <span class="day-meta">5 articles · 1 per source</span>
+      </div>
+      <div class="card-grid">
+
+        <div class="card">
+          <div class="card-thumb bg-arch">
+            <div class="source-badge-fav">
+              <div class="fav-sm" style="background:#2980b9">A</div>
+              <span>ArchDaily</span>
+            </div>
+            <div class="new-badge">NEW</div>
+            <span class="thumb-label">[ thumbnail ]</span>
+          </div>
+          <div class="card-body">
+            <span class="art-tag">Architecture</span>
+            <h4>Zaha Hadid Architects Unveils Carbon-Neutral Tower for Dubai 2026</h4>
+            <p>Passive cooling and double-skin facade achieve net-zero energy across 45 floors of mixed-use space.</p>
+            <div class="card-meta">ArchDaily · 2h ago</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-thumb bg-ext">
+            <div class="source-badge-fav">
+              <div class="fav-sm" style="background:#c0392b">D</div>
+              <span>Dezeen</span>
+            </div>
+            <div class="new-badge">NEW</div>
+            <span class="thumb-label">[ thumbnail ]</span>
+          </div>
+          <div class="card-body">
+            <span class="art-tag">Exterior</span>
+            <h4>Kengo Kuma's Latticed Timber Pavilion Opens in Copenhagen</h4>
+            <p>800m² structure using no metal fasteners — only precisely cut cedar joints hold it together.</p>
+            <div class="card-meta">Dezeen · 4h ago</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-thumb bg-int">
+            <div class="source-badge-fav">
+              <div class="fav-sm" style="background:#8e44ad">AD</div>
+              <span>Arch Digest</span>
+            </div>
+            <span class="thumb-label">[ thumbnail ]</span>
+          </div>
+          <div class="card-body">
+            <span class="art-tag">Interior</span>
+            <h4>Inside the Wabi-Sabi Apartment That Took 4 Years to Perfect</h4>
+            <p>Raw linen, reclaimed oak, and the philosophy of imperfection — a Tokyo studio's magnum opus.</p>
+            <div class="card-meta">Arch Digest · 6h ago</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-thumb bg-untagged">
+            <div class="source-badge-fav">
+              <div class="fav-sm" style="background:#B06A42">ID</div>
+              <span>Interior Design</span>
+            </div>
+            <span class="thumb-label">[ thumbnail ]</span>
+          </div>
+          <div class="card-body">
+            <span class="art-tag untagged">⚠ Untagged</span>
+            <h4>Global Material Trends Shaping 2026 Interiors</h4>
+            <p>From volcanic stone to recycled terrazzo — this year's palette prioritizes texture over color.</p>
+            <div class="card-meta">Interior Design · 8h ago</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-thumb bg-energy">
+            <div class="source-badge-fav">
+              <div class="fav-sm" style="background:#4A6B55">T</div>
+              <span>Treehugger</span>
+            </div>
+            <span class="thumb-label">[ thumbnail ]</span>
+          </div>
+          <div class="card-body">
+            <span class="art-tag">Energy</span>
+            <h4>This Passive House in Minnesota Needs Zero Heating — Even at -30°F</h4>
+            <p>Triple-pane windows, 14-inch walls, and heat recovery ventilator — North America's most efficient home.</p>
+            <div class="card-meta">Treehugger · 10h ago</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ WEEK VIEW ═══ -->
+  <div id="weekView" class="week-view" style="display:none">
+
+    <div class="day-section">
+      <div class="day-header">
+        <h2>Friday, March 13 — Today</h2>
+        <span class="day-meta">5 articles</span>
+      </div>
+      <div class="card-grid">
+        <div class="card"><div class="card-thumb bg-arch"><div class="source-badge-fav"><div class="fav-sm" style="background:#2980b9">A</div><span>ArchDaily</span></div><div class="new-badge">NEW</div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Architecture</span><h4>Zaha Hadid Architects Unveils Carbon-Neutral Tower for Dubai 2026</h4><div class="card-meta">2h ago</div></div></div>
+        <div class="card"><div class="card-thumb bg-ext"><div class="source-badge-fav"><div class="fav-sm" style="background:#c0392b">D</div><span>Dezeen</span></div><div class="new-badge">NEW</div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Exterior</span><h4>Kengo Kuma's Latticed Timber Pavilion Opens in Copenhagen</h4><div class="card-meta">4h ago</div></div></div>
+        <div class="card"><div class="card-thumb bg-int"><div class="source-badge-fav"><div class="fav-sm" style="background:#8e44ad">AD</div><span>Arch Digest</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Interior</span><h4>Inside the Wabi-Sabi Apartment That Took 4 Years to Perfect</h4><div class="card-meta">6h ago</div></div></div>
+        <div class="card"><div class="card-thumb bg-untagged"><div class="source-badge-fav"><div class="fav-sm" style="background:#B06A42">ID</div><span>Interior Design</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag untagged">⚠ Untagged</span><h4>Global Material Trends Shaping 2026 Interiors</h4><div class="card-meta">8h ago</div></div></div>
+        <div class="card"><div class="card-thumb bg-energy"><div class="source-badge-fav"><div class="fav-sm" style="background:#4A6B55">T</div><span>Treehugger</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Energy</span><h4>Passive House in Minnesota Needs Zero Heating at -30°F</h4><div class="card-meta">10h ago</div></div></div>
+      </div>
+    </div>
+
+    <div class="day-section">
+      <div class="day-header">
+        <h2>Thursday, March 12</h2>
+        <span class="day-meta">5 articles</span>
+      </div>
+      <div class="card-grid">
+        <div class="card"><div class="card-thumb bg-const"><div class="source-badge-fav"><div class="fav-sm" style="background:#c0392b">D</div><span>Dezeen</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Construction</span><h4>3D-Printed Concrete Bridge Carries Traffic for the First Time in Europe</h4><div class="card-meta">Yesterday</div></div></div>
+        <div class="card"><div class="card-thumb bg-arch"><div class="source-badge-fav"><div class="fav-sm" style="background:#2980b9">A</div><span>ArchDaily</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Architecture</span><h4>BIG's Iceberg Housing Project Wins Nordic Climate Prize</h4><div class="card-meta">Yesterday</div></div></div>
+        <div class="card"><div class="card-thumb bg-int"><div class="source-badge-fav"><div class="fav-sm" style="background:#B06A42">ID</div><span>Interior Design</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Interior</span><h4>How Biophilic Design Is Reshaping Corporate Office Spaces</h4><div class="card-meta">Yesterday</div></div></div>
+        <div class="card"><div class="card-thumb bg-energy"><div class="source-badge-fav"><div class="fav-sm" style="background:#4A6B55">T</div><span>Treehugger</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Energy</span><h4>Denmark Hits 100% Wind Power for an Entire Month</h4><div class="card-meta">Yesterday</div></div></div>
+        <div class="card"><div class="card-thumb bg-ext"><div class="source-badge-fav"><div class="fav-sm" style="background:#8e44ad">AD</div><span>Arch Digest</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Exterior</span><h4>The Most Beautiful Private Gardens of 2025, Ranked</h4><div class="card-meta">Yesterday</div></div></div>
+      </div>
+    </div>
+
+    <div class="day-section">
+      <div class="day-header">
+        <h2>Wednesday, March 11</h2>
+        <span class="day-meta">4 articles</span>
+      </div>
+      <div class="card-grid">
+        <div class="card"><div class="card-thumb bg-arch"><div class="source-badge-fav"><div class="fav-sm" style="background:#2980b9">A</div><span>ArchDaily</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Architecture</span><h4>Renzo Piano's New Museum Floats Above a Venice Canal</h4><div class="card-meta">2 days ago</div></div></div>
+        <div class="card"><div class="card-thumb bg-ext"><div class="source-badge-fav"><div class="fav-sm" style="background:#c0392b">D</div><span>Dezeen</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Exterior</span><h4>Studio Gang's Living Facade Grows 200 Plant Species Across 60 Floors</h4><div class="card-meta">2 days ago</div></div></div>
+        <div class="card"><div class="card-thumb bg-int"><div class="source-badge-fav"><div class="fav-sm" style="background:#8e44ad">AD</div><span>Arch Digest</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Interior</span><h4>A Converted Sardinian Farmhouse Where Nothing Was Wasted</h4><div class="card-meta">2 days ago</div></div></div>
+        <div class="card"><div class="card-thumb bg-energy"><div class="source-badge-fav"><div class="fav-sm" style="background:#4A6B55">T</div><span>Treehugger</span></div><span class="thumb-label">[ img ]</span></div><div class="card-body"><span class="art-tag">Energy</span><h4>Cork Insulation Is Making a Comeback — Here's Why It Outperforms Foam</h4><div class="card-meta">2 days ago</div></div></div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /page -->
+
+<script>
+function openPanel(){
+  document.getElementById('filterPanel').classList.add('open');
+  document.getElementById('backdrop').classList.add('open');
+  document.getElementById('filterBtn').classList.add('active');
+}
+function closePanel(){
+  document.getElementById('filterPanel').classList.remove('open');
+  document.getElementById('backdrop').classList.remove('open');
+  document.getElementById('filterBtn').classList.remove('active');
+}
+function toggleTag(el){
+  el.classList.toggle('on');
+  updateFilterDot();
+}
+function clearFilters(){
+  document.querySelectorAll('.tag-toggle').forEach(t=>t.classList.add('on'));
+  updateFilterDot();
+}
+function updateFilterDot(){
+  const offCount = document.querySelectorAll('.tag-toggle:not(.on)').length;
+  document.getElementById('filterDot').classList.toggle('visible', offCount > 0);
+}
+function toggleSource(el){
+  if(el.textContent.trim().startsWith('All')){
+    document.querySelectorAll('.source-chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active');
+  } else {
+    document.querySelectorAll('.source-chip').forEach(c=>{
+      if(c.textContent.trim().startsWith('All')) c.classList.remove('active');
+    });
+    el.classList.toggle('active');
+    const anyActive = [...document.querySelectorAll('.source-chip:not(:first-child)')].some(c=>c.classList.contains('active'));
+    if(!anyActive) document.querySelector('.source-chip').classList.add('active');
+  }
+}
+function selectDay(el){
+  if(el.classList.contains('empty')) return;
+  document.querySelectorAll('.day-chip').forEach(c=>c.classList.remove('today'));
+  el.classList.add('today');
+}
+function setView(view, btn){
+  document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(view==='day'){
+    document.getElementById('dayView').style.display='block';
+    document.getElementById('weekView').style.display='none';
+    document.getElementById('viewLabel').textContent='Showing: Friday, March 13';
+  } else {
+    document.getElementById('dayView').style.display='none';
+    document.getElementById('weekView').style.display='block';
+    document.getElementById('viewLabel').textContent='Showing: Mar 7 – Mar 13';
+  }
+}
+</script>
+</body>
+</html>
